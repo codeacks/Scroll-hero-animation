@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scroll Hero Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-deep: #02060d;
+      --mist: rgba(201, 226, 255, 0.18);
+      --surface: rgba(8, 18, 32, 0.56);
+      --surface-strong: rgba(5, 11, 20, 0.82);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f6f8fb;
+      --muted: rgba(246, 248, 251, 0.72);
+      --accent: #8de5ff;
+      --accent-warm: #ffd37c;
+      --road: #16202e;
+      --road-edge: #2b394f;
+      --success: #97f2c6;
+      --shadow: 0 32px 100px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: "Manrope", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 193, 117, 0.22), transparent 16%),
+        radial-gradient(circle at 18% 14%, rgba(109, 197, 255, 0.14), transparent 24%),
+        linear-gradient(180deg, #040812 0%, #091423 42%, #f2e8da 42%, #ebe0d0 100%);
+      overflow-x: hidden;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    .page-shell {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      overflow: clip;
+      contain: layout paint style;
+      background:
+        radial-gradient(circle at 52% 26%, rgba(255, 198, 124, 0.18), transparent 18%),
+        radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.03), transparent 30%),
+        linear-gradient(180deg, #040812 0%, #0a1423 52%, #101d2f 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 160px 160px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 78%);
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .grain {
+      position: absolute;
+      inset: -20%;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px),
+        radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px),
+        radial-gradient(circle at 40% 70%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px),
+        radial-gradient(circle at 60% 50%, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px);
+      background-size: 140px 140px;
+      opacity: 0.15;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: min(1280px, calc(100% - 48px));
+      margin: 0 auto;
+      min-height: 100svh;
+      display: flex;
+      align-items: flex-end;
+      padding: 32px 0 24px;
+    }
+
+    .copy {
+      position: absolute;
+      top: clamp(40px, 8vh, 88px);
+      left: 0;
+      z-index: 3;
+      max-width: 560px;
+      padding-bottom: 76px;
+      transform: translateZ(0);
+      will-change: transform, opacity;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #f7fcff);
+      box-shadow: 0 0 18px rgba(141, 229, 255, 0.85);
+    }
+
+    .headline {
+      margin: 18px 0 14px;
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(3.2rem, 8vw, 7.5rem);
+      line-height: 0.92;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      text-shadow: 0 10px 40px rgba(0, 0, 0, 0.34);
+    }
+
+    .headline span {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .subcopy {
+      max-width: 460px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.2vw, 1.08rem);
+      line-height: 1.65;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 520px;
+    }
+
+    .stat {
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
+        rgba(8, 18, 32, 0.62);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.18);
+      min-height: auto;
+      transform: translateZ(0);
+      display: grid;
+      gap: 3px;
+    }
+
+    .stat-value {
+      margin: 0;
+      font-family: "Orbitron", sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: #fff0c5;
+    }
+
+    .stat-label {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .prompt {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: absolute;
+      left: 0;
+      bottom: 28px;
+      color: rgba(246, 248, 251, 0.72);
+      font-size: 0.84rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .prompt-line {
+      width: 72px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.78));
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      min-height: min(88vh, 860px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      contain: layout paint;
+      transform: translateZ(0);
+      will-change: transform, opacity;
+    }
+
+    .scene::before,
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: auto 50% 0;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .scene::before {
+      bottom: 32%;
+      width: min(980px, 84vw);
+      height: 220px;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 204, 129, 0.22), rgba(255, 204, 129, 0) 70%);
+      filter: blur(10px);
+      opacity: 0.9;
+    }
+
+    .scene::after {
+      width: min(1200px, 110vw);
+      height: 340px;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 64%);
+      opacity: 0.8;
+    }
+
+    .sun {
+      position: absolute;
+      top: 15%;
+      right: 18%;
+      width: clamp(120px, 15vw, 210px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 45% 45%, rgba(255, 248, 224, 0.96) 0 18%, rgba(255, 195, 109, 0.9) 28%, rgba(255, 195, 109, 0.2) 52%, rgba(255, 195, 109, 0) 74%);
+      filter: blur(0.5px);
+      opacity: 0.86;
+      will-change: transform, opacity;
+    }
+
+    .layer {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(780px, 100%);
+      border-radius: 50%;
+      filter: blur(0);
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .layer-back {
+      bottom: 30%;
+      width: min(980px, 110%);
+      height: 200px;
+      background:
+        radial-gradient(ellipse at center, rgba(168, 126, 95, 0.18), transparent 70%),
+        linear-gradient(180deg, rgba(76, 97, 122, 0.32), rgba(11, 19, 33, 0.04));
+      opacity: 0.76;
+      filter: blur(6px);
+    }
+
+    .layer-mid {
+      bottom: 22%;
+      width: min(1080px, 118%);
+      height: 250px;
+      background:
+        radial-gradient(ellipse at center, rgba(63, 84, 110, 0.28), transparent 72%),
+        linear-gradient(180deg, rgba(23, 36, 55, 0.82), rgba(7, 17, 31, 0));
+      opacity: 0.92;
+    }
+
+    .layer-front {
+      bottom: 13%;
+      width: min(1240px, 128%);
+      height: 330px;
+      background:
+        radial-gradient(ellipse at center, rgba(44, 57, 74, 0.3), transparent 72%),
+        linear-gradient(180deg, rgba(9, 20, 34, 0.9), rgba(7, 17, 31, 0));
+      opacity: 1;
+    }
+
+    .road-shell {
+      position: absolute;
+      inset: auto 3% 0;
+      height: 58%;
+      pointer-events: none;
+      contain: layout paint;
+    }
+
+    .road-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transform: translateZ(0);
+    }
+
+    .drive-path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0);
+      stroke-width: 8;
+    }
+
+    .road-track {
+      fill: none;
+      stroke: var(--road);
+      stroke-width: 84;
+      stroke-linecap: round;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.24));
+    }
+
+    .road-edge {
+      fill: none;
+      stroke: var(--road-edge);
+      stroke-width: 92;
+      stroke-linecap: round;
+      opacity: 0.44;
+    }
+
+    .road-center {
+      fill: none;
+      stroke: rgba(255, 248, 221, 0.74);
+      stroke-width: 5;
+      stroke-dasharray: 24 22;
+      stroke-linecap: round;
+      opacity: 0.74;
+    }
+
+    .car {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(150px, 15vw, 208px);
+      aspect-ratio: 2.8 / 1.15;
+      transform-origin: 50% 50%;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.32));
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .car svg {
+      overflow: visible;
+    }
+
+    .car-body-main {
+      fill: #dceaf7;
+    }
+
+    .car-body-accent {
+      fill: #8de5ff;
+    }
+
+    .car-glass {
+      fill: rgba(8, 17, 31, 0.68);
+    }
+
+    .car-shadow {
+      fill: rgba(0, 0, 0, 0.2);
+    }
+
+    .wheel-rim {
+      fill: #101c2d;
+    }
+
+    .wheel-core {
+      fill: #dde4ef;
+    }
+
+    .after {
+      position: relative;
+      z-index: 1;
+      content-visibility: auto;
+      contain-intrinsic-size: 900px;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(255, 185, 114, 0.18), transparent 18%),
+        linear-gradient(180deg, #f3efe7 0%, #ede3d6 100%);
+      color: #132032;
+    }
+
+    .after-inner {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 120px 0 140px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .after-copy h2 {
+      margin: 0 0 14px;
+      font-family: "Orbitron", sans-serif;
+      font-size: clamp(2rem, 4vw, 3.75rem);
+      line-height: 1.05;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .after-copy p {
+      margin: 0;
+      max-width: 640px;
+      color: rgba(19, 32, 50, 0.74);
+      line-height: 1.8;
+      font-size: 1.02rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .detail-card {
+      padding: 22px;
+      border: 1px solid rgba(19, 32, 50, 0.08);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.58);
+      box-shadow: 0 20px 40px rgba(47, 40, 30, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .detail-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(19, 32, 50, 0.68);
+    }
+
+    .detail-card p {
+      margin: 0;
+      color: rgba(19, 32, 50, 0.78);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1080px) {
+      .copy {
+        position: relative;
+        top: auto;
+        left: auto;
+        max-width: none;
+        margin-bottom: 28px;
+        padding-bottom: 0;
+      }
+
+      .hero-inner,
+      .after-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-inner {
+        display: grid;
+        align-items: start;
+        padding-top: 30px;
+      }
+
+      .scene {
+        min-height: 56vh;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-inner {
+        width: min(100% - 24px, 100%);
+        padding-top: 24px;
+        gap: 12px;
+      }
+
+      .headline {
+        letter-spacing: 0.1em;
+        margin-top: 14px;
+      }
+
+      .subcopy {
+        max-width: none;
+        font-size: 0.95rem;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+
+      .stat {
+        width: 100%;
+      }
+
+      .scene {
+        min-height: 50vh;
+      }
+
+      .sun {
+        right: 10%;
+        top: 18%;
+      }
+
+      .road-shell {
+        inset: auto -12% 0;
+        width: 124%;
+      }
+
+      .stat,
+      .detail-card {
+        backdrop-filter: blur(8px);
+      }
+
+      .road-track,
+      .car {
+        filter: none;
+      }
+
+      .after-inner {
+        width: min(100% - 24px, 100%);
+        padding: 84px 0 100px;
+      }
+
+      .prompt {
+        position: relative;
+        bottom: auto;
+        margin-top: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .headline span,
+      .stat,
+      .copy,
+      .scene,
+      .car,
+      .layer {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <section class="hero" id="hero">
+      <div class="grain" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="copy">
+          <div class="eyebrow">Reference-inspired drive sequence</div>
+          <h1 class="headline" aria-label="Welcome Itzfizz">
+            <span>W</span>
+            <span>E</span>
+            <span>L</span>
+            <span>C</span>
+            <span>O</span>
+            <span>M</span>
+            <span>E</span>
+            <span>&nbsp;</span>
+            <span>I</span>
+            <span>T</span>
+            <span>Z</span>
+            <span>F</span>
+            <span>I</span>
+            <span>Z</span>
+            <span>Z</span>
+          </h1>
+          <p class="subcopy">
+            A cleaner pinned road scene with a longer horizon line, tighter scroll lock, and less UI noise so the
+            motion reads first and the message follows.
+          </p>
+
+          <div class="stats" aria-label="Impact metrics">
+            <article class="stat">
+              <p class="stat-value">Pinned</p>
+              <p class="stat-label">Long-form scroll stage</p>
+            </article>
+            <article class="stat">
+              <p class="stat-value">Direct</p>
+              <p class="stat-label">Progress-driven movement</p>
+            </article>
+            <article class="stat">
+              <p class="stat-value">Lean</p>
+              <p class="stat-label">Reduced visual clutter</p>
+            </article>
+          </div>
+
+          <div class="prompt" aria-hidden="true">
+            <span>Scroll to drive</span>
+            <span class="prompt-line"></span>
+          </div>
+        </div>
+
+        <div class="scene" aria-hidden="true">
+          <div class="sun layer-slow"></div>
+          <div class="layer layer-back layer-slow"></div>
+          <div class="layer layer-mid layer-mid-speed"></div>
+          <div class="layer layer-front layer-fast"></div>
+
+          <div class="road-shell">
+            <svg class="road-svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax meet">
+              <path class="road-edge" d="M118 655 C280 586, 424 566, 586 586 S900 694, 1088 372"></path>
+              <path class="road-track" d="M118 655 C280 586, 424 566, 586 586 S900 694, 1088 372"></path>
+              <path class="road-center" d="M144 648 C295 592, 433 575, 588 591 S892 687, 1068 396"></path>
+              <path id="drivePath" class="drive-path" d="M150 646 C300 592, 436 576, 592 592 S890 688, 1060 406"></path>
+            </svg>
+          </div>
+
+          <div class="car" id="car">
+            <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stylized car">
+              <ellipse class="car-shadow" cx="132" cy="92" rx="96" ry="12"></ellipse>
+              <path class="car-body-main" d="M35 71h15l26-26c8-8 19-12 30-12h52c13 0 25 5 33 15l17 23h13c8 0 14 6 14 14v3H22v-3c0-8 6-14 13-14Z"></path>
+              <path class="car-body-accent" d="M58 68l22-22c6-6 14-9 22-9h46c10 0 19 4 25 12l14 19H58Z"></path>
+              <path class="car-glass" d="M96 41h39c8 0 15 3 20 9l8 10h-74l7-12c1-4 5-7 10-7Z"></path>
+              <rect class="car-body-main" x="29" y="68" width="198" height="18" rx="9"></rect>
+              <g class="wheel wheel-left">
+                <circle class="wheel-rim" cx="80" cy="85" r="18"></circle>
+                <circle class="wheel-core" cx="80" cy="85" r="8"></circle>
+              </g>
+              <g class="wheel wheel-right">
+                <circle class="wheel-rim" cx="183" cy="85" r="18"></circle>
+                <circle class="wheel-core" cx="183" cy="85" r="8"></circle>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="after">
+      <div class="after-inner">
+        <div class="after-copy">
+          <h2>Built for scroll quality</h2>
+          <p>
+            The updated version leans closer to the reference composition: stronger horizon depth, a road-first
+            layout, and a pinned sequence where the car remains visually dominant while the copy exits early.
+          </p>
+        </div>
+
+        <div class="detail-grid">
+          <article class="detail-card">
+            <h3>Motion system</h3>
+            <p>GSAP powers the staggered intro, pinned scrub timeline, parallax offsets, and path alignment.</p>
+          </article>
+          <article class="detail-card">
+            <h3>Performance</h3>
+            <p>All major movement uses transforms and SVG path interpolation to avoid layout thrash during scroll.</p>
+          </article>
+          <article class="detail-card">
+            <h3>Deployment</h3>
+            <p>This file is static and can be published directly through GitHub Pages without a framework build.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/MotionPathPlugin.min.js"></script>
+  <script>
+    window.addEventListener("load", function () {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+      gsap.ticker.lagSmoothing(500, 33);
+      ScrollTrigger.config({
+        ignoreMobileResize: true,
+        autoRefreshEvents: "visibilitychange,DOMContentLoaded,load"
+      });
+
+      const hero = document.querySelector("#hero");
+      const headlineLetters = document.querySelectorAll(".headline span");
+      const stats = document.querySelectorAll(".stat");
+      const prompt = document.querySelector(".prompt");
+      const copy = document.querySelector(".copy");
+      const scene = document.querySelector(".scene");
+      const car = document.querySelector("#car");
+      const wheels = document.querySelectorAll(".wheel");
+      const drivePath = document.querySelector("#drivePath");
+      const roadCenter = document.querySelector(".road-center");
+      const parallaxLayers = gsap.utils.toArray(".layer, .sun");
+      const mm = gsap.matchMedia();
+      const tl = gsap.timeline({
+        defaults: {
+          ease: "power2.out",
+          duration: 0.7
+        }
+      });
+
+      gsap.set([copy, scene, car, ...stats, ...parallaxLayers], {
+        force3D: true
+      });
+      gsap.set(wheels, {
+        transformOrigin: "50% 50%",
+        force3D: true
+      });
+
+      tl.from(".eyebrow", {
+        opacity: 0,
+        y: 14,
+        duration: 0.45
+      })
+        .from(headlineLetters, {
+          opacity: 0,
+          yPercent: 42,
+          rotateX: -52,
+          transformOrigin: "50% 100%",
+          stagger: 0.028,
+          duration: 0.72
+        }, "-=0.18")
+        .from(".subcopy", {
+          opacity: 0,
+          y: 20,
+          duration: 0.55
+        }, "-=0.45")
+        .from(stats, {
+          opacity: 0,
+          y: 16,
+          scale: 0.985,
+          stagger: 0.08,
+          duration: 0.45
+        }, "-=0.42")
+        .from(prompt, {
+          opacity: 0,
+          x: -12,
+          duration: 0.35
+        }, "-=0.25")
+        .from(scene, {
+          opacity: 0,
+          x: 18,
+          scale: 0.985,
+          duration: 0.75
+        }, "-=1.2");
+
+      gsap.set(car, {
+        xPercent: -50,
+        yPercent: -50
+      });
+
+      const rawPath = MotionPathPlugin.getRawPath(drivePath)[0];
+      MotionPathPlugin.cacheRawPathMeasurements(rawPath);
+
+      mm.add({
+        desktop: "(min-width: 721px)",
+        mobile: "(max-width: 720px)"
+      }, function (context) {
+        const isMobile = context.conditions.mobile;
+
+        const pathStart = isMobile ? 0.1 : 0.035;
+        const pathSpan = 0.992 - pathStart;
+        const layerSlowY = isMobile ? -14 : -24;
+        const layerMidY = isMobile ? -26 : -40;
+        const layerFastY = isMobile ? -38 : -58;
+        const sunY = isMobile ? -16 : -28;
+        const copyY = isMobile ? -72 : -126;
+        const sceneScale = isMobile ? 0.035 : 0.085;
+        const wheelSpin = isMobile ? 1120 : 1680;
+        const setLayerSlow = gsap.quickSetter(".layer-slow", "yPercent");
+        const setLayerMid = gsap.quickSetter(".layer-mid-speed", "yPercent");
+        const setLayerFast = gsap.quickSetter(".layer-fast", "yPercent");
+        const setSunY = gsap.quickSetter(".sun", "yPercent");
+        const setSunScale = gsap.quickSetter(".sun", "scale");
+        const setSunOpacity = gsap.quickSetter(".sun", "opacity");
+        const setCopyY = gsap.quickSetter(copy, "y", "px");
+        const setCopyOpacity = gsap.quickSetter(copy, "opacity");
+        const setCopyScale = gsap.quickSetter(copy, "scale");
+        const setSceneScale = gsap.quickSetter(scene, "scale");
+        const setCarX = gsap.quickSetter(car, "x", "px");
+        const setCarY = gsap.quickSetter(car, "y", "px");
+        const setCarRotation = gsap.quickSetter(car, "rotation");
+        const setCarScale = gsap.quickSetter(car, "scale");
+        const setWheelRotation = gsap.quickSetter(wheels, "rotation");
+        const setRoadDash = gsap.quickSetter(roadCenter, "strokeDashoffset");
+
+        function renderDrive(progress) {
+          const clamped = gsap.utils.clamp(0, 1, progress);
+          const copyProgress = Math.min(clamped * 1.55, 1);
+          const pos = MotionPathPlugin.getPositionOnPath(
+            rawPath,
+            pathStart + (pathSpan * clamped),
+            true
+          );
+
+          setLayerSlow(layerSlowY * clamped);
+          setLayerMid(layerMidY * clamped);
+          setLayerFast(layerFastY * clamped);
+          setSunY(sunY * clamped);
+          setSunScale(1 + (0.16 * clamped));
+          setSunOpacity(0.86 - (0.16 * clamped));
+          setCopyY(copyY * clamped);
+          setCopyOpacity(1 - copyProgress);
+          setCopyScale(1 - (0.05 * copyProgress));
+          setSceneScale(1 + (sceneScale * clamped));
+          setCarX(pos.x);
+          setCarY(pos.y);
+          setCarRotation(pos.angle);
+          setCarScale(0.94 + (0.12 * clamped));
+          setWheelRotation(wheelSpin * clamped);
+          setRoadDash(-220 * clamped);
+        }
+
+        const driveTrigger = ScrollTrigger.create({
+          trigger: hero,
+          start: "top top",
+          end: isMobile ? "+=1600" : "+=2500",
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          fastScrollEnd: true,
+          invalidateOnRefresh: true,
+          onUpdate: function (self) {
+            renderDrive(self.progress);
+          }
+        });
+        renderDrive(0);
+
+        return function () {
+          driveTrigger.kill();
+        };
+      });
+
+      ScrollTrigger.refresh();
+    });
+  </script>
+</body>
+</html>
